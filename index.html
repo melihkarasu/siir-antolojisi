@@ -44,20 +44,20 @@
               type="text" 
               id="search-author" 
               placeholder="Şair adı arayın (örn: Shakespeare, Poe, Dickinson, Byron, Shelley, Keats)..." 
-              onkeydown="if(event.key==='Enter') searchAuthorPoems()"
+              data-vibe-onkeydown="enter|searchAuthorPoems"
               class="w-full pl-10 pr-4 py-2.5 rounded-lg bg-white border border-mistral-hairline text-sm text-mistral-ink placeholder:text-mistral-stone focus:outline-none focus:border-mistral-orange transition">
             <span class="absolute left-3.5 top-3 text-mistral-stone text-sm"><svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
           </div>
           <div class="sm:col-span-4 flex gap-2">
             <button 
               type="button" 
-              onclick="searchAuthorPoems()" 
+              data-vibe-onclick="searchAuthorPoems" 
               class="flex-1 py-2.5 px-3 rounded-md bg-mistral-orange hover:bg-mistral-orange-deep text-white font-medium text-xs transition shadow-xs flex items-center justify-center gap-1.5 cursor-pointer">
               <span>Şairin Şiirleri</span> &rarr;
             </button>
             <button 
               type="button" 
-              onclick="loadRandomPoem()" 
+              data-vibe-onclick="loadRandomPoem" 
               title="Rastgele Bir Şiir Fısılda"
               class="px-3.5 py-2.5 rounded-md text-mistral-ink font-boldbg-mistral-cream hover:bg-mistral-cream-deeper text-mistral-ink border border-mistral-beige-deep font-semibold text-xs transition shadow-xs flex items-center justify-center gap-1 cursor-pointer shrink-0">
               <span><svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><rect x="2" y="6" width="20" height="12" rx="2"/></svg></span> Rastgele
@@ -68,11 +68,11 @@
         <!-- Hızlı Şair Seçimleri -->
         <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-mistral-hairline text-xs">
           <span class="text-mistral-stone font-medium mr-1">Öne Çıkan Şairler:</span>
-          <button onclick="quickAuthor('William Shakespeare')" class="px-2.5 py-1 rounded-md text-mistral-ink font-boldbg-mistral-cream hover:bg-mistral-cream-deeper text-mistral-ink border border-mistral-beige-deep transition">W. Shakespeare</button>
-          <button onclick="quickAuthor('Edgar Allan Poe')" class="px-2.5 py-1 rounded-md text-mistral-ink font-boldbg-mistral-cream hover:bg-mistral-cream-deeper text-mistral-ink border border-mistral-beige-deep transition">Edgar Allan Poe</button>
-          <button onclick="quickAuthor('Emily Dickinson')" class="px-2.5 py-1 rounded-md text-mistral-ink font-boldbg-mistral-cream hover:bg-mistral-cream-deeper text-mistral-ink border border-mistral-beige-deep transition">Emily Dickinson</button>
-          <button onclick="quickAuthor('Lord Byron')" class="px-2.5 py-1 rounded-md text-mistral-ink font-boldbg-mistral-cream hover:bg-mistral-cream-deeper text-mistral-ink border border-mistral-beige-deep transition">Lord Byron</button>
-          <button onclick="quickAuthor('John Keats')" class="px-2.5 py-1 rounded-md text-mistral-ink font-boldbg-mistral-cream hover:bg-mistral-cream-deeper text-mistral-ink border border-mistral-beige-deep transition">John Keats</button>
+          <button data-vibe-onclick="quickAuthor|s:V2lsbGlhbSBTaGFrZXNwZWFyZQ==" class="px-2.5 py-1 rounded-md text-mistral-ink font-boldbg-mistral-cream hover:bg-mistral-cream-deeper text-mistral-ink border border-mistral-beige-deep transition">W. Shakespeare</button>
+          <button data-vibe-onclick="quickAuthor|s:RWRnYXIgQWxsYW4gUG9l" class="px-2.5 py-1 rounded-md text-mistral-ink font-boldbg-mistral-cream hover:bg-mistral-cream-deeper text-mistral-ink border border-mistral-beige-deep transition">Edgar Allan Poe</button>
+          <button data-vibe-onclick="quickAuthor|s:RW1pbHkgRGlja2luc29u" class="px-2.5 py-1 rounded-md text-mistral-ink font-boldbg-mistral-cream hover:bg-mistral-cream-deeper text-mistral-ink border border-mistral-beige-deep transition">Emily Dickinson</button>
+          <button data-vibe-onclick="quickAuthor|s:TG9yZCBCeXJvbg==" class="px-2.5 py-1 rounded-md text-mistral-ink font-boldbg-mistral-cream hover:bg-mistral-cream-deeper text-mistral-ink border border-mistral-beige-deep transition">Lord Byron</button>
+          <button data-vibe-onclick="quickAuthor|s:Sm9obiBLZWF0cw==" class="px-2.5 py-1 rounded-md text-mistral-ink font-boldbg-mistral-cream hover:bg-mistral-cream-deeper text-mistral-ink border border-mistral-beige-deep transition">John Keats</button>
         </div>
       </div>
 
@@ -109,10 +109,10 @@
           <!-- Aksiyon Araç Çubuğu -->
           <div class="pt-6 border-t border-mistral-hairline flex flex-wrap items-center justify-between gap-3 text-xs">
             <div class="flex items-center gap-2">
-              <button onclick="copyPoemText()" class="px-3 py-1.5 rounded-lg text-mistral-ink font-boldbg-mistral-cream hover:bg-mistral-cream-deeper text-mistral-ink border border-mistral-beige-deep font-semibold transition flex items-center gap-1.5 cursor-pointer">
+              <button data-vibe-onclick="copyPoemText" class="px-3 py-1.5 rounded-lg text-mistral-ink font-boldbg-mistral-cream hover:bg-mistral-cream-deeper text-mistral-ink border border-mistral-beige-deep font-semibold transition flex items-center gap-1.5 cursor-pointer">
                 <span><svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span> Şiiri Kopyala
               </button>
-              <button onclick="savePoemToFavorites()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-mistral-cream text-mistral-ink border border-mistral-hairline font-semibold transition flex items-center gap-1.5 cursor-pointer">
+              <button data-vibe-onclick="savePoemToFavorites" class="px-3 py-1.5 rounded-lg bg-white hover:bg-mistral-cream text-mistral-ink border border-mistral-hairline font-semibold transition flex items-center gap-1.5 cursor-pointer">
                 <span></span> Antolojime Ekle
               </button>
             </div>
@@ -136,7 +136,7 @@
             <span></span> Şiir Antolojim
             <span id="my-anthology-count" class="px-2 py-0.5 rounded bg-mistral-cream border border-mistral-beige-deep text-mistral-ink font-mono text-xs font-bold">0</span>
           </h3>
-          <button onclick="clearMyAnthology()" class="text-xs text-rose-500 hover:underline px-3 py-1.5 rounded-lg border border-rose-500/20 hover:bg-rose-500/10 transition">
+          <button data-vibe-onclick="clearMyAnthology" class="text-xs text-rose-500 hover:underline px-3 py-1.5 rounded-lg border border-rose-500/20 hover:bg-rose-500/10 transition">
             Tümünü Temizle
           </button>
         </div>

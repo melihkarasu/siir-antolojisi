@@ -81,7 +81,7 @@ async function loadRandomPoem() {
     renderPoem(currentPoemData);
   } catch(err) {
     console.error('loadRandomPoem error:', err);
-    loading.innerHTML = '<span class="text-rose-500 font-medium text-sm">Şiir yüklenemedi: ' + err.message + '</span>';
+    loading.innerHTML.textContent = "İşlem başarısız: " + err.message;
   }
 }
 
@@ -106,13 +106,13 @@ async function searchAuthorPoems() {
 
     // PoetryDB bulunamadığında {status: 404, reason: ...} döner
     if (data && data.status === 404) {
-      loading.innerHTML = '<span class="text-mistral-stone font-medium text-sm">Bu şaire ait şiir bulunamadı.</span>';
+      loading.innerHTML.textContent = "Yükleniyor...";
       return;
     }
 
     const poems = (Array.isArray(data) ? data : []).slice(0, 15);
     if (poems.length === 0) {
-      loading.innerHTML = '<span class="text-mistral-stone font-medium text-sm">Bu şaire ait şiir bulunamadı.</span>';
+      loading.innerHTML.textContent = "Yükleniyor...";
       return;
     }
 
@@ -131,7 +131,7 @@ async function searchAuthorPoems() {
     if (currentAuthorPoems.length > 1) {
       const grid = document.getElementById('author-poems-grid');
       grid.innerHTML = currentAuthorPoems.slice(1).map((p, idx) => `
-        <div onclick="renderPoemByIdx(${idx + 1})" class="p-4 rounded-xl bg-white border border-mistral-hairline hover:border-mistral-orange/40 hover:shadow-sm cursor-pointer transition flex flex-col justify-between group">
+        <div data-vibe-onclick="renderPoemByIdx|t:idx + 1" class="p-4 rounded-xl bg-white border border-mistral-hairline hover:border-mistral-orange/40 hover:shadow-sm cursor-pointer transition flex flex-col justify-between group">
           <div>
             <h4 class="font-bold text-sm font-editorial text-mistral-ink group-hover:text-mistral-orange transition truncate mb-1">${p.title}</h4>
             <span class="text-xs font-semibold text-mistral-slate block mb-2">${p.author}</span>
@@ -146,7 +146,7 @@ async function searchAuthorPoems() {
     }
   } catch(err) {
     console.error('searchAuthorPoems error:', err);
-    loading.innerHTML = '<span class="text-rose-500 font-medium text-sm">Şair sorgulanamadı: ' + err.message + '</span>';
+    loading.innerHTML.textContent = "İşlem başarısız: " + err.message;
   }
 }
 
@@ -273,14 +273,14 @@ function renderMyAnthology() {
   grid.innerHTML = userAnthology.map((p, i) => `
     <div class="p-4 rounded-xl bg-white border border-mistral-hairline hover:border-mistral-orange/40 hover:shadow-sm transition flex flex-col justify-between group">
       <div>
-        <h4 class="font-bold text-sm font-editorial text-mistral-ink group-hover:text-mistral-orange transition truncate mb-1 cursor-pointer" onclick="openAnthologyItem(${i})">${escapeHtml(p.title)}</h4>
+        <h4 class="font-bold text-sm font-editorial text-mistral-ink group-hover:text-mistral-orange transition truncate mb-1 cursor-pointer" data-vibe-onclick="openAnthologyItem|t:i">${escapeHtml(p.title)}</h4>
         <span class="text-xs font-semibold text-mistral-slate block mb-2">${escapeHtml(p.author)}</span>
       </div>
       <div class="pt-2 border-t border-mistral-hairline flex items-center justify-between text-[11px] text-mistral-stone font-mono">
         <span>${escapeHtml(p.date || '')}</span>
         <span class="flex items-center gap-3">
-          <span class="text-mistral-orange font-bold font-sans cursor-pointer" onclick="openAnthologyItem(${i})">Oku →</span>
-          <span class="text-rose-400 hover:text-rose-600 cursor-pointer font-sans font-bold text-sm leading-none" title="Antolojiden çıkar" onclick="removeMyAnthologyItem(${i})">×</span>
+          <span class="text-mistral-orange font-bold font-sans cursor-pointer" data-vibe-onclick="openAnthologyItem|t:i">Oku →</span>
+          <span class="text-rose-400 hover:text-rose-600 cursor-pointer font-sans font-bold text-sm leading-none" title="Antolojiden çıkar" data-vibe-onclick="removeMyAnthologyItem|t:i">×</span>
         </span>
       </div>
     </div>
@@ -317,7 +317,7 @@ async function openAnthologyItem(idx) {
     });
   } catch(err) {
     console.error('openAnthologyItem error:', err);
-    loading.innerHTML = '<span class="text-rose-500 font-medium text-sm">Şiir açılamadı: ' + err.message + '</span>';
+    loading.innerHTML.textContent = "İşlem başarısız: " + err.message;
   }
 }
 
