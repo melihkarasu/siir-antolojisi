@@ -61,7 +61,7 @@ async function loadRandomPoem() {
   const card = document.getElementById('poem-content-card');
   const authorBox = document.getElementById('author-poems-container');
 
-  loading.innerHTML = LOADING_HTML;
+  window.vibeSetHTML(loading, LOADING_HTML);
   loading.classList.remove('hidden');
   card.classList.add('hidden');
   authorBox.classList.add('hidden');
@@ -81,7 +81,7 @@ async function loadRandomPoem() {
     renderPoem(currentPoemData);
   } catch(err) {
     console.error('loadRandomPoem error:', err);
-    loading.innerHTML.textContent = "İşlem başarısız: " + err.message;
+    loading.textContent = "İşlem başarısız: " + err.message;
   }
 }
 
@@ -93,7 +93,7 @@ async function searchAuthorPoems() {
   const card = document.getElementById('poem-content-card');
   const authorBox = document.getElementById('author-poems-container');
 
-  loading.innerHTML = LOADING_HTML;
+  window.vibeSetHTML(loading, LOADING_HTML);
   loading.classList.remove('hidden');
   card.classList.add('hidden');
   authorBox.classList.add('hidden');
@@ -106,13 +106,13 @@ async function searchAuthorPoems() {
 
     // PoetryDB bulunamadığında {status: 404, reason: ...} döner
     if (data && data.status === 404) {
-      loading.innerHTML.textContent = "Yükleniyor...";
+      loading.textContent = "Aranan şair veya şiir bulunamadı.";
       return;
     }
 
     const poems = (Array.isArray(data) ? data : []).slice(0, 15);
     if (poems.length === 0) {
-      loading.innerHTML.textContent = "Yükleniyor...";
+      loading.textContent = "Sonuç bulunamadı.";
       return;
     }
 
@@ -130,8 +130,8 @@ async function searchAuthorPoems() {
     // Diğerlerini listele
     if (currentAuthorPoems.length > 1) {
       const grid = document.getElementById('author-poems-grid');
-      grid.innerHTML = currentAuthorPoems.slice(1).map((p, idx) => `
-        <div data-vibe-onclick="renderPoemByIdx|t:idx + 1" class="p-4 rounded-xl bg-white border border-mistral-hairline hover:border-mistral-orange/40 hover:shadow-sm cursor-pointer transition flex flex-col justify-between group">
+      window.vibeSetHTML(grid, currentAuthorPoems.slice(1).map((p, idx) => `
+        <div data-vibe-onclick="renderPoemByIdx|n:${idx + 1}" class="p-4 rounded-xl bg-white border border-mistral-hairline hover:border-mistral-orange/40 hover:shadow-sm cursor-pointer transition flex flex-col justify-between group">
           <div>
             <h4 class="font-bold text-sm font-editorial text-mistral-ink group-hover:text-mistral-orange transition truncate mb-1">${p.title}</h4>
             <span class="text-xs font-semibold text-mistral-slate block mb-2">${p.author}</span>
@@ -141,12 +141,12 @@ async function searchAuthorPoems() {
             <span class="text-mistral-orange font-bold font-sans">Oku &rarr;</span>
           </div>
         </div>
-      `).join('');
+      `).join(''));
       authorBox.classList.remove('hidden');
     }
   } catch(err) {
     console.error('searchAuthorPoems error:', err);
-    loading.innerHTML.textContent = "İşlem başarısız: " + err.message;
+    loading.textContent = "İşlem başarısız: " + err.message;
   }
 }
 
@@ -174,10 +174,10 @@ function renderPoem(p) {
 
   const linesBox = document.getElementById('poem-lines');
   const lines = p.lines || [];
-  linesBox.innerHTML = lines.map(line => {
+  window.vibeSetHTML(linesBox, lines.map(line => {
     if (line.trim() === '') return '<div class="h-4"></div>';
     return '<p class="leading-relaxed">' + escapeHtml(line) + '</p>';
-  }).join('');
+  }).join(''));
 
   window.scrollTo({ top: 120, behavior: 'smooth' });
 }
@@ -202,15 +202,30 @@ const APP_ID = 'siir-antolojisi';
 const DATA_KEY = 'siir_antolojim';
 let userAnthology = [];
 
+function isSiirStandalone() {
+  return Boolean((window.VibeRuntime && window.VibeRuntime.isStandalone) || window.__VIBE_STANDALONE__ === true);
+}
+
 function getAuthHeader() {
   const token = (typeof localStorage !== 'undefined' && localStorage.getItem('vibe_token')) || '';
   return token ? { 'Authorization': 'Bearer ' + token } : {};
 }
 
 async function loadAnthologyFromDb() {
+  if (isSiirStandalone()) {
+    try {
+      const stored = window.VibeRuntime && window.VibeRuntime.storage
+        ? window.VibeRuntime.storage.get(APP_ID, DATA_KEY, null)
+        : JSON.parse(localStorage.getItem('vibe_sa:' + APP_ID + ':' + DATA_KEY) || 'null');
+      userAnthology = Array.isArray(stored) ? stored : [];
+    } catch(e) { userAnthology = []; }
+    renderMyAnthology();
+    return;
+  }
   try {
     const res = await fetch('/api/user-data/' + encodeURIComponent(APP_ID), {
-      headers: getAuthHeader()
+      headers: getAuthHeader(),
+      credentials: 'include'
     });
     if (res.ok) {
       const json = await res.json();
@@ -224,18 +239,40 @@ async function loadAnthologyFromDb() {
   renderMyAnthology();
 }
 
-async function persistAnthologyToDb() {
+async function persistAnthologyToDb(listOverride) {
+  const payload = Array.isArray(listOverride) ? listOverride : userAnthology;
+  if (isSiirStandalone()) {
+    try {
+      if (window.VibeRuntime && window.VibeRuntime.storage) {
+        const ok = await window.VibeRuntime.storage.set(APP_ID, DATA_KEY, payload);
+        if (!ok) { showToast('Tarayıcı depolama alanı dolu veya yazılamıyor.'); return false; }
+        return true;
+      }
+      localStorage.setItem('vibe_sa:' + APP_ID + ':' + DATA_KEY, JSON.stringify(payload));
+      return true;
+    } catch(e) {
+      showToast('Tarayıcı depolama alanı dolu veya yazılamıyor.');
+      return false;
+    }
+  }
   try {
-    await fetch('/api/user-data/' + encodeURIComponent(APP_ID), {
+    const res = await fetch('/api/user-data/' + encodeURIComponent(APP_ID), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         ...getAuthHeader()
       },
-      body: JSON.stringify({ key: DATA_KEY, value: userAnthology })
+      credentials: 'include',
+      body: JSON.stringify({ key: DATA_KEY, value: payload })
     });
+    if (res.status === 401) { showToast('Antolojinizin kaydedilmesi için giriş yapmanız gerekiyor.'); return false; }
+    if (res.status === 413) { showToast('Antoloji boyutu sunucu sınırını (16 KB) aşıyor.'); return false; }
+    if (!res.ok) { showToast('Sunucuya kaydedilemedi (HTTP ' + res.status + ').'); return false; }
+    return true;
   } catch(e) {
     console.error('[SiirAntolojisi] Veritabanına kaydetme hatası:', e.message);
+    showToast('Sunucuya ulaşılamadı. Bağlantınızı kontrol edin.');
+    return false;
   }
 }
 
@@ -243,14 +280,16 @@ async function savePoemToFavorites() {
   if (!currentPoemData) return;
 
   if (!userAnthology.some(x => x.title === currentPoemData.title)) {
-    userAnthology.unshift({
+    const next = [{
       title: currentPoemData.title,
       author: currentPoemData.author,
       date: new Date().toLocaleDateString('tr-TR')
-    });
+    }, ...userAnthology];
+    const ok = await persistAnthologyToDb(next);
+    if (!ok) return;
+    userAnthology = next;
     renderMyAnthology();
     showToast('"' + currentPoemData.title + '" antolojinize kaydedildi!');
-    await persistAnthologyToDb();
   } else {
     showToast('Bu şiir zaten antolojinizde kayıtlı.');
   }
@@ -265,26 +304,26 @@ function renderMyAnthology() {
   count.innerText = String(userAnthology.length);
 
   if (userAnthology.length === 0) {
-    grid.innerHTML = '';
+    grid.replaceChildren();
     empty.classList.remove('hidden');
     return;
   }
   empty.classList.add('hidden');
-  grid.innerHTML = userAnthology.map((p, i) => `
+  window.vibeSetHTML(grid, userAnthology.map((p, i) => `
     <div class="p-4 rounded-xl bg-white border border-mistral-hairline hover:border-mistral-orange/40 hover:shadow-sm transition flex flex-col justify-between group">
       <div>
-        <h4 class="font-bold text-sm font-editorial text-mistral-ink group-hover:text-mistral-orange transition truncate mb-1 cursor-pointer" data-vibe-onclick="openAnthologyItem|t:i">${escapeHtml(p.title)}</h4>
+        <h4 class="font-bold text-sm font-editorial text-mistral-ink group-hover:text-mistral-orange transition truncate mb-1 cursor-pointer" data-vibe-onclick="openAnthologyItem|n:${i}">${escapeHtml(p.title)}</h4>
         <span class="text-xs font-semibold text-mistral-slate block mb-2">${escapeHtml(p.author)}</span>
       </div>
       <div class="pt-2 border-t border-mistral-hairline flex items-center justify-between text-[11px] text-mistral-stone font-mono">
         <span>${escapeHtml(p.date || '')}</span>
         <span class="flex items-center gap-3">
-          <span class="text-mistral-orange font-bold font-sans cursor-pointer" data-vibe-onclick="openAnthologyItem|t:i">Oku →</span>
-          <span class="text-rose-400 hover:text-rose-600 cursor-pointer font-sans font-bold text-sm leading-none" title="Antolojiden çıkar" data-vibe-onclick="removeMyAnthologyItem|t:i">×</span>
+          <span class="text-mistral-orange font-bold font-sans cursor-pointer" data-vibe-onclick="openAnthologyItem|n:${i}">Oku →</span>
+          <span class="text-rose-400 hover:text-rose-600 cursor-pointer font-sans font-bold text-sm leading-none" title="Antolojiden çıkar" data-vibe-onclick="removeMyAnthologyItem|n:${i}">×</span>
         </span>
       </div>
     </div>
-  `).join('');
+  `).join(''));
 }
 
 // Kayıtlı şiir yalnızca başlık/şair/date saklar — tam metin PoetryDB'den yeniden çekilir
@@ -296,7 +335,7 @@ async function openAnthologyItem(idx) {
   const card = document.getElementById('poem-content-card');
   const authorBox = document.getElementById('author-poems-container');
 
-  loading.innerHTML = LOADING_HTML;
+  window.vibeSetHTML(loading, LOADING_HTML);
   loading.classList.remove('hidden');
   card.classList.add('hidden');
   authorBox.classList.add('hidden');
@@ -317,29 +356,48 @@ async function openAnthologyItem(idx) {
     });
   } catch(err) {
     console.error('openAnthologyItem error:', err);
-    loading.innerHTML.textContent = "İşlem başarısız: " + err.message;
+    loading.textContent = "İşlem başarısız: " + err.message;
   }
 }
 
 async function removeMyAnthologyItem(idx) {
-  const removed = userAnthology.splice(idx, 1)[0];
+  const removed = userAnthology[idx];
+  if (!removed) return;
+  const next = userAnthology.filter((_, i) => i !== idx);
+  const ok = await persistAnthologyToDb(next);
+  if (!ok) return;
+  userAnthology = next;
   renderMyAnthology();
-  if (removed) showToast('"' + removed.title + '" antolojiden çıkarıldı.');
-  await persistAnthologyToDb();
+  showToast('"' + removed.title + '" antolojiden çıkarıldı.');
 }
 
 async function clearMyAnthology() {
   if (userAnthology.length === 0) { showToast('Antolojin zaten boş.'); return; }
-  if (!confirm('Antolojindeki ' + userAnthology.length + ' şiirin tamamı silinecek. Emin misin?')) return;
-  userAnthology = [];
-  renderMyAnthology();
+  const okConfirm = window.VibeRuntime && window.VibeRuntime.confirm
+    ? await window.VibeRuntime.confirm('Antolojindeki ' + userAnthology.length + ' şiirin tamamı silinecek. Emin misin?', { title: 'Antolojiyi Temizle', confirmLabel: 'Tümünü Sil' })
+    : false;
+  if (!okConfirm) return;
+  if (isSiirStandalone()) {
+    if (window.VibeRuntime && window.VibeRuntime.storage) await window.VibeRuntime.storage.remove(APP_ID, DATA_KEY);
+    else localStorage.removeItem('vibe_sa:' + APP_ID + ':' + DATA_KEY);
+    userAnthology = [];
+    renderMyAnthology();
+    showToast('Antolojin temizlendi.');
+    return;
+  }
   try {
-    await fetch('/api/user-data/' + encodeURIComponent(APP_ID) + '/' + encodeURIComponent(DATA_KEY), {
+    const res = await fetch('/api/user-data/' + encodeURIComponent(APP_ID) + '/' + encodeURIComponent(DATA_KEY), {
       method: 'DELETE',
-      headers: getAuthHeader()
+      headers: getAuthHeader(),
+      credentials: 'include'
     });
-  } catch(e) {}
-  showToast('Antolojin temizlendi.');
+    if (!res.ok) { showToast('Antoloji sunucuda temizlenemedi (HTTP ' + res.status + ').'); return; }
+    userAnthology = [];
+    renderMyAnthology();
+    showToast('Antolojin temizlendi.');
+  } catch(e) {
+    showToast('Sunucuya ulaşılamadı. Antoloji temizlenemedi.');
+  }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
