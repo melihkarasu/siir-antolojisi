@@ -8,6 +8,15 @@ if (typeof window.saveAppUserData !== 'function') window.saveAppUserData = async
   return window.VibeRuntime ? window.VibeRuntime.storage.set(aid, k, v) : false;
 };
 
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 // Güvenli panoya kopyalama (HTTPS/HTTP hibrit)
 function safeCopyToClipboard(text, msg) {
   if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
@@ -133,11 +142,11 @@ async function searchAuthorPoems() {
       window.vibeSetHTML(grid, currentAuthorPoems.slice(1).map((p, idx) => `
         <div data-vibe-onclick="renderPoemByIdx|n:${idx + 1}" class="p-4 rounded-xl bg-white border border-mistral-hairline hover:border-mistral-orange/40 hover:shadow-sm cursor-pointer transition flex flex-col justify-between group">
           <div>
-            <h4 class="font-bold text-sm font-editorial text-mistral-ink group-hover:text-mistral-orange transition truncate mb-1">${p.title}</h4>
-            <span class="text-xs font-semibold text-mistral-slate block mb-2">${p.author}</span>
+            <h4 class="font-bold text-sm font-editorial text-mistral-ink group-hover:text-mistral-orange transition truncate mb-1">${escapeHtml(p.title)}</h4>
+            <span class="text-xs font-semibold text-mistral-slate block mb-2">${escapeHtml(p.author)}</span>
           </div>
           <div class="pt-2 border-t border-mistral-hairline flex items-center justify-between text-[11px] text-mistral-stone font-mono">
-            <span>${p.linecount || '-'} dize</span>
+            <span>${escapeHtml(p.linecount || '-')} dize</span>
             <span class="text-mistral-orange font-bold font-sans">Oku &rarr;</span>
           </div>
         </div>
